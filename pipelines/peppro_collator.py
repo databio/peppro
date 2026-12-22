@@ -59,7 +59,7 @@ def main():
         config_file=args.config_file,
         output_dir=args.output_parent,
         results_subdir=args.results)
-    if args.new_start:
+    if args.force:
         cmd += " --new-start"
 
     complexity_file = os.path.join(

@@ -1336,7 +1336,7 @@ def _process_fastq(args, tools, res, read2, fq_file, outfolder):
         pm.report_object("Adapter insertion distribution", degradation_pdf,
                          anchor_image=degradation_png)
 
-        if not pm.get_stat('Peak_adapter_insertion_size') or args.new_start:
+        if not pm.get_stat('Peak_adapter_insertion_size') or args.force:
             # Report the peak insertion size
             cmd = ("awk 'NR>2 {print prev} {prev=$0}' " + flash_hist + 
                    " | awk 'BEGIN{max=   0; max_len=0; len=0}{if ($2>0+max)" +
@@ -1348,7 +1348,7 @@ def _process_fastq(args, tools, res, read2, fq_file, outfolder):
                 pm.report_result("Peak_adapter_insertion_size", ap)
 
         # Report the degradation ratio
-        if not pm.get_stat('Degradation_ratio') or args.new_start:
+        if not pm.get_stat('Degradation_ratio') or args.force:
             pm.timestamp("###  Calculating degradation ratio")
 
             cmd = ("awk '{ if (($1-" + str(umi_len) + ") == 10) {status = 1}} " + 
@@ -1495,7 +1495,7 @@ def _process_fastq(args, tools, res, read2, fq_file, outfolder):
         # This trim command DOES need the adapter file...
         pm.debug("\ntrim_command1: {} +\n {}\n".format(adapter_command, trim_command))
         pm.run([adapter_command, trim_command], processed_fastq)
-        if not _itsa_file(fastqc_report) or args.new_start:
+        if not _itsa_file(fastqc_report) or args.force:
             cmd = ("echo '### Calculated the number of trimmed reads'")
             pm.run(cmd, fastqc_report, 
                    follow=check_trim(processed_fastq, paired_end, None,
@@ -1513,7 +1513,7 @@ def _process_fastq(args, tools, res, read2, fq_file, outfolder):
         pm.debug("\nELSE: trim_command: {} + {}\n".format(adapter_command, trim_command))
         pm.run([adapter_command, trim_command], processed_fastq,
                follow=report_fastq)
-        if not _itsa_file(fastqc_report) or args.new_start:
+        if not _itsa_file(fastqc_report) or args.force:
             cmd = ("echo '### Calculate the number of trimmed reads'")
             pm.run(cmd, fastqc_report, 
                    follow=check_trim(processed_fastq, paired_end, None,
@@ -1649,24 +1649,24 @@ def _align_with_bt2(args, tools, paired, useFIFO, unmap_fq1, unmap_fq2,
             if args.keep or not useFIFO:
                 # checkprint() doesn't know how to handle targets
                 # must recreate that effect ourselves
-                if not _itsa_file(mapped_bam) or args.new_start:
+                if not _itsa_file(mapped_bam) or args.force:
                     aln_stats = pm.checkprint(cmd)
                 pm.run(filter_pair, mapped_bam)
             else:
                 pm.wait = False
                 pm.run(filter_pair, out_fastq_r2_gz)
                 pm.wait = True
-                if not _itsa_file(out_fastq_r2_gz) or args.new_start:
+                if not _itsa_file(out_fastq_r2_gz) or args.force:
                     aln_stats = pm.checkprint(cmd)
         else:
             if args.keep:
-                if not _itsa_file(mapped_bam) or args.new_start:
+                if not _itsa_file(mapped_bam) or args.force:
                     aln_stats = pm.checkprint(cmd)
             else:
                 # TODO: switch to this once filter_paired_fq works with SE
                 #pm.run(cmd2, summary_file)
                 #pm.run(cmd1, out_fastq_r1)
-                if not _itsa_file(out_fastq_tmp_gz) or args.new_start:
+                if not _itsa_file(out_fastq_tmp_gz) or args.force:
                     aln_stats = pm.checkprint(cmd)
                 else:
                     aln_stats = None
@@ -1674,7 +1674,7 @@ def _align_with_bt2(args, tools, paired, useFIFO, unmap_fq1, unmap_fq2,
         pm.clean_add(out_fastq_tmp)
 
         if not dups:
-            if not pm.get_stat("Aligned_reads_" + assembly_identifier) or args.new_start:
+            if not pm.get_stat("Aligned_reads_" + assembly_identifier) or args.force:
                 if aln_stats:
                     pm.info(aln_stats)  # Log alignment statistics
                     try:
@@ -2236,7 +2236,7 @@ def main():
     cmd, out_fastq_pre, unaligned_fastq = ngstk.input_to_fastq(
         local_input_files, args.sample_name, args.paired_end, fastq_folder)
 
-    #if not pm.get_stat("Raw_reads") or args.new_start:
+    #if not pm.get_stat("Raw_reads") or args.force:
     # TODO: improve the skipping of these steps on recovery runs
     #       issue here is that process_fastq is still trying to run
     #       if we skip this step
@@ -2282,7 +2282,7 @@ def main():
         r1_expected = out_fastq_pre + "_R1_processed.fastq"
         r2_expected = out_fastq_pre + "_R2_trimmed.fastq"
         if not args.complexity and int(args.umi_len) > 0:
-            if (not os.path.exists(processed_target_R1) or args.new_start or
+            if (not os.path.exists(processed_target_R1) or args.force or
                     not os.path.exists(r1_expected)):
                 unmap_fq1, unmap_fq1_dups = _process_fastq(
                     args, tools, res, False,
@@ -2293,7 +2293,7 @@ def main():
             cmd = ("touch " + processed_target_R1)
             pm.run(cmd, processed_target_R1)
         else:
-            if (not os.path.exists(processed_target_R1) or args.new_start or
+            if (not os.path.exists(processed_target_R1) or args.force or
                     not os.path.exists(r1_expected)):
                 unmap_fq1 = _process_fastq(
                     args, tools, res, False,
@@ -2303,7 +2303,7 @@ def main():
             cmd = ("touch " + processed_target_R1)
             pm.run(cmd, processed_target_R1)
 
-        if (not os.path.exists(processed_target_R2) or args.new_start or
+        if (not os.path.exists(processed_target_R2) or args.force or
                 not os.path.exists(r2_expected)):
             unmap_fq2, unmap_fq2_dups = _process_fastq(
                 args, tools, res, True,
@@ -2403,7 +2403,7 @@ def main():
             pm.clean_add(r2_dups_repair_single)
     else:
         if not args.complexity and int(args.umi_len) > 0:
-            if not os.path.exists(processed_target_R1) or args.new_start:
+            if not os.path.exists(processed_target_R1) or args.force:
                 unmap_fq1, unmap_fq1_dups = _process_fastq(
                     args, tools, res, False,
                     untrimmed_fastq1, outfolder=param.outfolder)
@@ -2412,7 +2412,7 @@ def main():
             cmd = ("touch " + processed_target_R1)
             pm.run(cmd, processed_target_R1)
         else:
-            if not os.path.exists(processed_target_R1) or args.new_start:
+            if not os.path.exists(processed_target_R1) or args.force:
                 unmap_fq1 = _process_fastq(
                     args, tools, res, False,
                     untrimmed_fastq1, outfolder=param.outfolder)
@@ -2448,7 +2448,7 @@ def main():
             pm.report_object("Adapter insertion distribution", degradation_pdf,
                              anchor_image=degradation_png)
 
-            if not pm.get_stat('Peak_adapter_insertion_size') or args.new_start:
+            if not pm.get_stat('Peak_adapter_insertion_size') or args.force:
                 # Determine the peak insertion size
                 cmd = ("awk '/count/,0' " + cutadapt_report +
                        " | awk 'NR>2 {print prev} {prev=$0}'" +
@@ -2462,7 +2462,7 @@ def main():
                     pm.report_result("Peak_adapter_insertion_size", ap)
 
             # Calculate the degradation ratio
-            if not pm.get_stat('Degradation_ratio') or args.new_start:
+            if not pm.get_stat('Degradation_ratio') or args.force:
                 pm.timestamp("###  Calculating degradation ratio")
 
                 cmd = ("awk 'NR>2 {print prev} {prev=$0}' " + cutadapt_report +
@@ -2657,7 +2657,7 @@ def main():
     QC_folder = os.path.join(param.outfolder, "QC_" + args.genome_assembly)
     ngstk.make_dir(QC_folder)
 
-    # For library complexity (for --recover)
+    # For library complexity (for --resume)
     preseq_pdf = os.path.join(
         QC_folder, args.sample_name + "_preseq_plot.pdf")
 
@@ -2790,7 +2790,7 @@ def main():
                                                  mapping_genome_bam))
 
     if not args.complexity and int(args.umi_len) > 0:
-        if not _itsa_file(preseq_pdf) or args.new_start:
+        if not _itsa_file(preseq_pdf) or args.force:
             pm.run([cmd_dups, cmd2_dups], mapping_genome_bam_dups)
 
     pm.timestamp("### Compress all unmapped read files")
@@ -2816,7 +2816,7 @@ def main():
             pm.clean_add(temp_mapping_index_dups)
             pm.clean_add(mapping_genome_bam_temp_dups)
 
-    if not pm.get_stat("Mitochondrial_reads") or args.new_start:
+    if not pm.get_stat("Mitochondrial_reads") or args.force:
         # Determine mitochondrial read counts
         if os.path.exists(mapping_genome_bam_temp):
             if not os.path.exists(temp_mapping_index):
@@ -2883,7 +2883,7 @@ def main():
     #       Determine maximum read length and add seqOutBias resource          #
     ############################################################################
 
-    if not pm.get_stat("Maximum_read_length") or args.new_start:
+    if not pm.get_stat("Maximum_read_length") or args.force:
         if int(args.max_len) > 0:
             max_len = int(args.max_len)
         elif _itsa_file(mapping_genome_bam):
@@ -2903,7 +2903,7 @@ def main():
                 f"See: https://refgenie.databio.org/en/latest/available_assets/#tallymer_index")
 
     # Calculate size of genome
-    if not pm.get_stat("Genome_size") or args.new_start:
+    if not pm.get_stat("Genome_size") or args.force:
         genome_size = int(pm.checkprint(
             ("awk '{sum+=$2} END {printf \"%.0f\", sum}' " +
              res.chrom_sizes)))
@@ -2925,7 +2925,7 @@ def main():
     preseq_png = os.path.join(
         QC_folder, args.sample_name + "_preseq_plot.png")
 
-    if not _itsa_file(preseq_pdf) or args.new_start:
+    if not _itsa_file(preseq_pdf) or args.force:
         if not args.complexity and int(args.umi_len) > 0:
             if os.path.exists(mapping_genome_bam_temp_dups):
                 if not os.path.exists(temp_mapping_index_dups):
@@ -3017,7 +3017,7 @@ def main():
                 pm.report_object("Library complexity", preseq_pdf,
                                  anchor_image=preseq_png)
 
-                if not pm.get_stat('Frac_exp_unique_at_10M') or args.new_start:
+                if not pm.get_stat('Frac_exp_unique_at_10M') or args.force:
                     # Report the expected unique at 10M reads
                     cmd = ("grep -w '10000000' " + preseq_yield +
                            " | awk '{print $2}'")
@@ -3149,7 +3149,7 @@ def main():
         Tss_minus = os.path.join(QC_folder, args.sample_name +
                                  "_minus_TssEnrichment.txt")
 
-        if not pm.get_stat("TSS_non-coding_score") or args.new_start:
+        if not pm.get_stat("TSS_non-coding_score") or args.force:
             # Split TSS file
             plus_TSS  = os.path.join(QC_folder, "plus_TSS.tsv")
             minus_TSS = os.path.join(QC_folder, "minus_TSS.tsv")
@@ -3289,7 +3289,7 @@ def main():
         pause_index_gz = os.path.join(QC_folder, args.sample_name +
                                       "_pause_index.bed.gz")
         if (not (pm.get_stat("Pause_index") and os.path.exists(pause_index) or
-                os.path.exists(pause_index_gz)) or args.new_start):
+                os.path.exists(pause_index_gz)) or args.force):
             # Remove missing chr from PI annotations
             tss_local = os.path.join(QC_folder,
                 args.genome_assembly + "_pi_tss.bed")
@@ -3462,14 +3462,14 @@ def main():
               .format(res.pre_name))
     else:
         pm.timestamp("### Calculate Fraction of Reads in pre-mature mRNA")
-        if not pm.get_stat('Plus_FRiP') or args.new_start:
+        if not pm.get_stat('Plus_FRiP') or args.force:
             # Plus
             plus_frip = calc_frip(plus_bam, res.pre_name,
                                   frip_func=ngstk.count_reads_in_peaks,
                                   pipeline_manager=pm)
             pm.report_result("Plus_FRiP", round(plus_frip, 2))
 
-        if not pm.get_stat('Minus_FRiP') or args.new_start:
+        if not pm.get_stat('Minus_FRiP') or args.force:
             # Minus
             minus_frip = calc_frip(minus_bam, res.pre_name,
                                    frip_func=ngstk.count_reads_in_peaks,
@@ -3502,7 +3502,7 @@ def main():
     if (not os.path.exists(anno_local) and
         not os.path.exists(anno_zip) and
         res.feat_annotation and os.path.exists(res.feat_annotation) or
-        args.new_start):
+        args.force):
 
         feat_annotation = res.feat_annotation or ""
         if feat_annotation.endswith(".gz"):
@@ -3521,7 +3521,7 @@ def main():
                   .format(args.genome_assembly))
             print("Could not find {}.`"
                   .format(str(os.path.dirname(feat_annotation))))
-    elif os.path.exists(anno_zip) or args.new_start:
+    elif os.path.exists(anno_zip) or args.force:
         cmd = (ngstk.ziptool + " -d -c " + anno_zip +
                " > " + anno_local)
         pm.run(cmd, anno_local)
@@ -3540,7 +3540,7 @@ def main():
     FRiF_PDF = os.path.join(QC_folder, args.sample_name + "_FRiF.pdf")
     FRiF_PNG = os.path.join(QC_folder, args.sample_name + "_FRiF.png")
 
-    if not os.path.exists(cFRiF_PDF) or args.new_start:
+    if not os.path.exists(cFRiF_PDF) or args.force:
         anno_files = list()
         anno_list_plus = list()
         anno_list_minus = list()
@@ -3728,7 +3728,7 @@ def main():
     pm.timestamp("### Plot cFRiF/FRiF")
 
     # Plus
-    if not os.path.exists(cFRiF_PDF) or args.new_start:
+    if not os.path.exists(cFRiF_PDF) or args.force:
         if args.prioritize:
             # Count bases, not reads
             # return to original priority ranked order
@@ -3790,7 +3790,7 @@ def main():
         intron_exon_gz = os.path.join(QC_folder, args.sample_name +
                                       "_exon_intron_ratios.bed.gz")
 
-        if not pm.get_stat("mRNA_contamination") or args.new_start:
+        if not pm.get_stat("mRNA_contamination") or args.force:
             # Sort exons and introns
             exons_sort = os.path.join(QC_folder, args.genome_assembly +
                                       "_exons_sort.bed")

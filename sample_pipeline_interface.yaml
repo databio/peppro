@@ -4,6 +4,7 @@ output_schema: peppro_output_schema.yaml
 sample_interface:
   command_template: >
     {looper.piface_dir}/pipelines/peppro.py
+    {% if looper.rerun is defined and looper.rerun %} --resume {% endif %}
     --sample-name {sample.sample_name}
     --genome {sample.genome}
     --input {sample.read1}

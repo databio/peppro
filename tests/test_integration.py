@@ -76,9 +76,9 @@ def run_looper(looper_cfg, recover=False):
     """
     cmd = ["looper", "run", "-c", looper_cfg, "-p", "local"]
     if recover:
-        # looper 2.1+ removed --recover; pass pypiper's -R flag via --command-extra.
-        # Use --command-extra=-R (not -x -R) so argparse doesn't mistake -R for a flag.
-        cmd.append("--command-extra=-R")
+        # looper 2.1+ removed --recover; pass pypiper's --resume flag via --command-extra.
+        # Use --command-extra=--resume (with =) so argparse doesn't mistake it for a looper flag.
+        cmd.append("--command-extra=--resume")
     return subprocess.run(
         cmd,
         capture_output=True,
@@ -402,7 +402,7 @@ class Test_recovery:
         """
         Full recovery regression:
         1. Run the pipeline to completion.
-        2. Re-run with --recover; verify stages are skipped (log shows "Target exists").
+        2. Re-run with --resume; verify stages are skipped (log shows "Target exists").
         3. Delete processed_R1.flag to simulate a stale checkpoint; recovery should
            still succeed without the 'unmap_R1.fq not found' error that was fixed.
         """

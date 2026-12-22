@@ -7,6 +7,7 @@ All notable changes to this project will be documented in this file.
 
  - Requires pypiper 0.16 (`piper>=0.16.0`) and Python 3.11 or newer. The pipeline config (`peppro.yaml`) is now declared with pypiper's strict config: a key in the config file that the pipeline does not know is an error, so a misspelled key is caught at startup.
  - Removed `attmap` from the requirements; nothing in the pipeline uses it.
+ - Uses pypiper 0.16's restart flags. Under `looper rerun`, the pipeline interfaces pass `--resume`, so a failed run continues without editing the interface. `-R`/`--recover` is now `--resume`, `-N`/`--new-start` is now `--force`, and `--force-follow` is now `--always-follow`. A run in a folder that already holds results stops unless you give `--resume` or `--force`; this includes running the project pipeline (`looper runp`) a second time.
 
 ## [0.11.0] -- 2026-03-06
 
