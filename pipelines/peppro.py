@@ -15,7 +15,7 @@ import tempfile
 import tarfile
 import pypiper
 import errno
-from pypiper import build_command
+from pypiper import Section, ToolParams, build_command
 from refgenconf import RefGenConf as RGC, select_genome_config
 
 TOOLS_FOLDER = "tools"
@@ -41,6 +41,67 @@ def _get_stat_float(pm, stat_name, default=0.0):
     if val is None:
         return default
     return float(val)
+
+
+################################################################################
+#                       Declared pipeline configuration                        #
+################################################################################
+# These classes list every key the pipeline reads from its config file
+# (peppro.yaml). Values come from the file or are set in main(). A key the
+# file has but these classes lack is an error, and so is a key with no default
+# that is still unset when the first command runs.
+class Tools(Section):
+    python: str
+    samtools: str
+    bedtools: str
+    bowtie2: str
+    seqkit: str
+    fastp: str
+    cutadapt: str
+    flash: str
+    seqtk: str
+    fastqpair: str
+    bigWigCat: str
+    wigToBigWig: str
+    picard: str
+    fqdedup: str
+    fastx: str
+    seqoutbias: str
+    # Not in peppro.yaml; called by these names unless the config sets them
+    perl: str = "perl"
+    preseq: str = "preseq"
+    Rscript: str = "Rscript"
+
+
+class Bowtie2Params(ToolParams):
+    orientation: str | None = "--rf"
+
+
+class Parameters(Section):
+    outfolder: str  # set in main()
+    bowtie2_pre: ToolParams
+    bowtie2: Bowtie2Params
+    samtools: ToolParams
+    precedence: ToolParams
+
+
+class Resources(Section):
+    # Set in main() from command-line arguments
+    genome_index: str
+    chrom_sizes: str
+    # Optional
+    genome_config: str | None = None
+    adapters: str | None = None
+    prealignment_index: list | None = None
+    fasta: str | None = None
+    search_file: str | None = None
+    refgene_tss: str | None = None
+    feat_annotation: str | None = None
+    pi_tss: str | None = None
+    pi_body: str | None = None
+    pre_name: str | None = None
+    exon_name: str | None = None
+    intron_name: str | None = None
 
 
 def parse_arguments():
@@ -1190,17 +1251,17 @@ def _process_fastq(args, tools, res, read2, fq_file, outfolder):
             pm.report_result("Uninformative_adapter_reads", round(ts, 2))
 
             if _itsa_file(noadap_fq1):
-                tr = int(ngstk.count_lines(noadap_fq1).strip())
+                tr = ngstk.count_lines(noadap_fq1)
             else:
                 tr = 0
 
             if _itsa_file(dedup_fq):
-                dr = int(ngstk.count_lines(dedup_fq).strip())
+                dr = ngstk.count_lines(dedup_fq)
                 dups = max(0, (float(tr)/4 - float(dr)/4))
                 pm.report_result("Duplicate_reads", round(dups, 2))
 
             if _itsa_file(preprocessed_fq1):
-                pre = int(ngstk.count_lines(preprocessed_fq1).strip())
+                pre = ngstk.count_lines(preprocessed_fq1)
                 pm.report_result("Pct_uninformative_adapter_reads", 
                     round(float(100*(ts/(float(pre)/4))), 4))
         else:
@@ -1991,16 +2052,18 @@ def main():
     global ngstk
     ngstk = pypiper.NGSTk(pm=pm)
 
-    # Convenience alias
-    tools = pm.config.tools
-    param = pm.config.parameters
-    res   = pm.config.resources
+    # Declared config; the manager checks it before the first command runs.
+    tools = pm.load_config(Tools, "tools")
+    param = pm.load_config(Parameters, "parameters")
+    res   = pm.load_config(Resources, "resources")
     #sstructure = pm.sample_structure  # maybe possible in the future?
 
     ############################################################################
     #                Confirm required tools are all callable                   #
     ############################################################################
-    tool_list = [v for k,v in tools.items()]    # extract tool list
+    # Check the tools the config file names, as before; perl, preseq and
+    # Rscript have defaults and are not part of this check.
+    tool_list = [v for k,v in pm.config["tools"].items()]    # extract tool list
     tool_list = [t.replace('fastx', 'fastx_trimmer') for t in tool_list]
     tool_list = [t.replace('seqoutbias', 'seqOutBias') for t in tool_list]
     opt_tools = ["fqdedup", "fastx_trimmer", "seqOutBias", "fastqc"]
@@ -2101,17 +2164,10 @@ def main():
     # Report utilized assets
     assets_file = os.path.join(param.outfolder, "assets.tsv")
     pm.debug(f"res: {res}")
-    for asset in res:
-        if isinstance(res[asset], list):
-            for a in res[asset]:
-                if a is not None:
-                    message = "{}\t{}".format(asset, os.path.expandvars(a))
-                    pm.debug(message)
-                    report_message(pm, assets_file, message)
-        else:
-            if asset is not None:
-                message = "{}\t{}".format(
-                    asset, os.path.expandvars(res[asset]))
+    for asset, value in res.items():
+        for a in (value if isinstance(value, list) else [value]):
+            if a is not None:
+                message = "{}\t{}".format(asset, os.path.expandvars(a))
                 pm.debug(message)
                 report_message(pm, assets_file, message)
 
@@ -2702,7 +2758,7 @@ def main():
         rr = _get_stat_float(pm, "Raw_reads", default=0.0)
         tr = _get_stat_float(pm, "Trimmed_reads_R1", default=0.0)
 
-        if os.path.exists(res.pre_name):
+        if res.pre_name and os.path.exists(res.pre_name):
             cmd = (tools.samtools + " depth -b " +
                    res.pre_name + " " + bam +
                    " | awk '{counter++;sum+=$3}END{print sum/counter}'")
@@ -3082,7 +3138,7 @@ def main():
     ############################################################################
     #                             TSS enrichment                               #
     ############################################################################
-    if not os.path.exists(res.refgene_tss):
+    if not (res.refgene_tss and os.path.exists(res.refgene_tss)):
         print("Skipping TSS -- TSS enrichment requires TSS annotation file: {}"
               .format(res.refgene_tss))
     else:
@@ -3215,14 +3271,14 @@ def main():
             pm.clean_add(chr_order)
             pm.clean_add(chr_keep)
 
-    if not os.path.exists(res.pi_tss):
-        if not os.path.exists(res.pi_body):
+    if not (res.pi_tss and os.path.exists(res.pi_tss)):
+        if not (res.pi_body and os.path.exists(res.pi_body)):
             print("Skipping PI -- Pause index requires 'TSS' and 'gene body' annotation files: {} and {}"
                   .format(res.pi_tss, res.pi_body))
         else:
             print("Skipping PI -- Pause index requires 'TSS' annotation file: {}"
                   .format(res.pi_tss))
-    elif not os.path.exists(res.pi_body):
+    elif not (res.pi_body and os.path.exists(res.pi_body)):
         print("Skipping PI -- Pause index requires 'gene body' annotation file: {}"
               .format(res.pi_body))
     else:
@@ -3400,7 +3456,7 @@ def main():
         param.outfolder, "signal_" + args.genome_assembly)
     ngstk.make_dir(signal_folder)
 
-    if not os.path.exists(res.pre_name):
+    if not (res.pre_name and os.path.exists(res.pre_name)):
         print("Skipping FRiP and gene coverage calculation which require the "
               "pre-mRNA annotation file: {}"
               .format(res.pre_name))
@@ -3409,14 +3465,14 @@ def main():
         if not pm.get_stat('Plus_FRiP') or args.new_start:
             # Plus
             plus_frip = calc_frip(plus_bam, res.pre_name,
-                                  frip_func=ngstk.simple_frip,
+                                  frip_func=ngstk.count_reads_in_peaks,
                                   pipeline_manager=pm)
             pm.report_result("Plus_FRiP", round(plus_frip, 2))
 
         if not pm.get_stat('Minus_FRiP') or args.new_start:
             # Minus
             minus_frip = calc_frip(minus_bam, res.pre_name,
-                                   frip_func=ngstk.simple_frip,
+                                   frip_func=ngstk.count_reads_in_peaks,
                                    pipeline_manager=pm)
             pm.report_result("Minus_FRiP", round(minus_frip, 2))
 
@@ -3445,17 +3501,18 @@ def main():
 
     if (not os.path.exists(anno_local) and
         not os.path.exists(anno_zip) and
-        os.path.exists(res.feat_annotation) or
+        res.feat_annotation and os.path.exists(res.feat_annotation) or
         args.new_start):
 
-        if res.feat_annotation.endswith(".gz"):
-            cmd1 = ("ln -sf " + res.feat_annotation + " " + anno_zip)
+        feat_annotation = res.feat_annotation or ""
+        if feat_annotation.endswith(".gz"):
+            cmd1 = ("ln -sf " + feat_annotation + " " + anno_zip)
             cmd2 = (ngstk.ziptool + " -d -c " + anno_zip +
                     " > " + anno_local)
             pm.run([cmd1, cmd2], anno_local)
             pm.clean_add(anno_local)
-        elif res.feat_annotation.endswith(".bed"):
-            cmd = ("ln -sf " + res.feat_annotation + " " + anno_local)
+        elif feat_annotation.endswith(".bed"):
+            cmd = ("ln -sf " + feat_annotation + " " + anno_local)
             pm.run(cmd, anno_local)
             pm.clean_add(anno_local)
         else:
@@ -3463,7 +3520,7 @@ def main():
             print("This requires a {} annotation file."
                   .format(args.genome_assembly))
             print("Could not find {}.`"
-                  .format(str(os.path.dirname(res.feat_annotation))))
+                  .format(str(os.path.dirname(feat_annotation))))
     elif os.path.exists(anno_zip) or args.new_start:
         cmd = (ngstk.ziptool + " -d -c " + anno_zip +
                " > " + anno_local)
@@ -3724,8 +3781,8 @@ def main():
     ############################################################################
     #                         Report mRNA contamination                        #
     ############################################################################
-    if (os.path.exists(res.exon_name) and
-        os.path.exists(res.intron_name)):
+    if (res.exon_name and os.path.exists(res.exon_name) and
+        res.intron_name and os.path.exists(res.intron_name)):
 
         pm.timestamp("### Calculate mRNA contamination")
         intron_exon = os.path.join(QC_folder, args.sample_name +

@@ -345,7 +345,7 @@ dependencies:
       - jinja2==3.1.6
       - jsonschema==4.26.0
       - jsonschema-specifications==2025.9.1
-      - logmuse==0.2.8
+      - logmuse==0.3.0
       - looper==2.1.0
       - markdown-it-py==4.0.0
       - markupsafe==3.0.3
@@ -357,8 +357,8 @@ dependencies:
       - pararead==0.8.1
       - pephubclient==0.5.0
       - peppy==0.40.8
-      - piper==0.14.5
-      - pipestat==0.13.0
+      - piper==0.16.0
+      - pipestat==0.13.1
       - psutil==7.2.2
       - pydantic==2.12.5
       - pydantic-argparse==0.10.0
@@ -383,8 +383,8 @@ dependencies:
       - typing-extensions==4.15.0
       - typing-inspection==0.4.2
       - tzdata==2025.3
-      - ubiquerg==0.8.2
+      - ubiquerg==0.9.1
       - urllib3==2.6.3
       - xopen==2.0.2
-      - yacman==0.9.5
+      - yacman==1.0.0
       - zlib-ng==1.0.0

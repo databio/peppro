@@ -1,6 +1,13 @@
 # Change log
 All notable changes to this project will be documented in this file.
 
+## [Unreleased]
+
+### Changed
+
+ - Requires pypiper 0.16 (`piper>=0.16.0`) and Python 3.11 or newer. The pipeline config (`peppro.yaml`) is now declared with pypiper's strict config: a key in the config file that the pipeline does not know is an error, so a misspelled key is caught at startup.
+ - Removed `attmap` from the requirements; nothing in the pipeline uses it.
+
 ## [0.11.0] -- 2026-03-06
 
 ### Changed
