@@ -46,6 +46,11 @@ def main():
     args = parse_arguments()
     outfolder = os.path.abspath(os.path.join(args.output_parent, "summary"))
 
+    # A summary is built from every sample, so it cannot be continued in
+    # pieces: unless asked to resume, always rebuild it.
+    if not args.resume:
+        args.force = True
+
     pm = pypiper.PipelineManager(
         name="PEPPRO collator", outfolder=outfolder,
         pipestat_record_identifier="summary",
