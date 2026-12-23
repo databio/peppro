@@ -46,11 +46,19 @@ def main():
     args = parse_arguments()
     outfolder = os.path.abspath(os.path.join(args.output_parent, "summary"))
 
+    # A summary is built from every sample, so there is nothing to continue:
+    # it is always rebuilt.
+    resume_ignored = args.resume
+    args.resume = False
+    args.force = True
+
     pm = pypiper.PipelineManager(
         name="PEPPRO collator", outfolder=outfolder,
         pipestat_record_identifier="summary",
         pipestat_pipeline_type="project",
         args=args, version=__version__)
+    if resume_ignored:
+        pm.info("--resume is ignored here: the summary is always rebuilt.")
 
     #pm.info("args: {}\n".format(args))
 
@@ -59,7 +67,7 @@ def main():
         config_file=args.config_file,
         output_dir=args.output_parent,
         results_subdir=args.results)
-    if args.new_start:
+    if args.force:
         cmd += " --new-start"
 
     complexity_file = os.path.join(
