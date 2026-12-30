@@ -1,4 +1,4 @@
-# Run <img src="../img/peppro_logo_black.svg" alt="PEPPRO" class="img-fluid" style="max-height:35px; margin-top:-15px; margin-bottom:-10px"> with a multiple container manager.
+# Run <img src="img/peppro_logo.svg" alt="PEPPRO" class="img-fluid" style="max-height:35px; margin-top:-15px; margin-bottom:-10px"> with a multiple container manager.
 
 Whether you are using `docker` or `singularity`, we have a solution to run the pipeline using containers that reduces the installation burden.
 
@@ -145,7 +145,7 @@ looper run examples/meta/peppro_test.yaml
 
 #### 7b. Run the pipeline at the command line
 
-If you are using `refgenie`, but running directly at the command-line you need to specify paths to any assets that you pulled above. When [the pipeline is run with `looper`](run-bulker.md#7a-run-the-pipeline-using-looper), you can simply specify human-readable aliases to auto-populate these variables. [See the looper refgenie configuration file for an example](examples/meta/peppro_test_refgenie.yaml).
+If you are using `refgenie`, but running directly at the command-line you need to specify paths to any assets that you pulled above. When [the pipeline is run with `looper`](run-bulker.md#7a-run-the-pipeline-using-looper), you can simply specify human-readable aliases to auto-populate these variables. [See the looper refgenie configuration file for an example](https://github.com/databio/peppro/blob/master/examples/meta/peppro_test_refgenie.yaml).
 
 You can grab the path to the minimally required `--chrom-sizes` and `--genome-index` files as follows:
 ```console

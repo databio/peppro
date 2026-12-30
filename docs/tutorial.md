@@ -192,7 +192,7 @@ After the pipeline is finished, we can look through the output directory togethe
 
 ## 6. Generate an `HTML` report using `looper`
 
-Let's take full advantage of `looper` and generate a pipeline `HTML` report that makes all our results easy to view and browse.  If you'd like to skip right to the results and see what it looks like, [check out the tutorial results](files/examples/tutorial/PEPPRO_tutorial_summary.html).  Otherwise, let's generate a report ourselves.
+Let's take full advantage of `looper` and generate a pipeline `HTML` report that makes all our results easy to view and browse.  If you'd like to skip right to the results and see what it looks like, [check out the tutorial results](files/examples/tutorial/tutorial_summary.html).  Otherwise, let's generate a report ourselves.
 Using our same configuration file we used to run the samples through the pipeline, we'll now employ the `report` function of `looper`.
 ```console
 looper report -c examples/meta/tutorial/.looper.yaml
@@ -233,7 +233,7 @@ Time to get PEPPRO!
 ```console
 git clone https://github.com/databio/peppro.git
 ```
-Success! If you had any issues, feel free to [reach out to us with questions](contact.md).  Otherwise, let's move on to installing additional software.
+Success! If you had any issues, feel free to [reach out to us with questions](https://github.com/databio/peppro/issues).  Otherwise, let's move on to installing additional software.
 
 
 ## 2: Download tutorial read files
@@ -424,7 +424,7 @@ This should take about a minute on the tutorial sample and will generate a `summ
 
 ## 7: Generate an `HTML` report using `looper`
 
-Let's take full advantage of `looper` and generate a pipeline `HTML` report that makes all our results easy to view and browse.  If you'd like to skip right to the results and see what it looks like, [check out the tutorial results](files/examples/tutorial/PEPPRO_tutorial_summary.html).  Otherwise, let's generate a report ourselves.
+Let's take full advantage of `looper` and generate a pipeline `HTML` report that makes all our results easy to view and browse.  If you'd like to skip right to the results and see what it looks like, [check out the tutorial results](files/examples/tutorial/tutorial_summary.html).  Otherwise, let's generate a report ourselves.
 
 Using our same configuration file we used to run the samples through the pipeline, we'll now employ the `report` function of `looper`.
 ```console

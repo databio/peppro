@@ -1,0 +1,25 @@
+site_name: PEPPRO
+nav:
+  - Getting Started:
+    - Introduction: README.md
+    - Features: features.md
+    - Install and run: install.md
+    - Extended tutorial: tutorial.md
+  - How-to Guides:
+    - Run using bulker: run-bulker.md
+    - Run using containers: run-container.md
+    - Run using conda: run-conda.md
+    - Run natively: detailed-install.md
+    - Configure assets: assets.md
+    - Configure prealignments: prealignments.md
+    - Configure seqOutBias assets: sob.md
+    - Configure UMI: umi.md
+    - Configure custom adapters: custom_adapters.md
+    - Use custom reference data: annotation.md
+  - Reference:
+    - FAQ: faq.md
+    - Usage: usage.md
+    - Changelog: changelog.md
+    - Support: https://github.com/databio/peppro/issues
+    - PEPPRO paper output file structure: browse_output.md
+    - PEPPRO paper summary: /peppro/files/examples/paper/PEPPRO_summary.html
