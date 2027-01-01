@@ -1,5 +1,5 @@
 test:
-	python pipelines/peppro.py -P 3 -M 100 -O peppro_test -R -S test -G hg38 \
+	python pipelines/peppro.py -P 3 -M 100 -O peppro_test --resume -S test -G hg38 \
 		-Q single -C peppro.yaml \
 		--protocol PRO \
 		--prealignment-names rCRSd human_repeats \

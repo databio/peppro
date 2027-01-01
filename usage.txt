@@ -1,11 +1,17 @@
-/project/gomezlab/code/.conda/envs/peppro/lib/python3.13/site-packages/refgenconf/refgenconf.py:24: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
-  from pkg_resources import iter_entry_points
-usage: peppro.py [-h] [-R] [-N] [-D] [-F] [-T] [--silent] [--verbosity V]
-                 [--logdev] [-C CONFIG_FILE] -O PARENT_OUTPUT_FOLDER
-                 [-M MEMORY_LIMIT] [-P NUMBER_OF_CORES]
-                 [--pipeline-name PIPELINE_NAME] -S SAMPLE_NAME
-                 -I INPUT_FILES [INPUT_FILES ...] [-I2 [INPUT_FILES2 ...]]
-                 -G GENOME_ASSEMBLY [-Q SINGLE_OR_PAIRED]
+usage: peppro.py [-h] [-R] [--force] [-D] [--always-follow] [-T] [--silent]
+                 [--verbosity V] [--logdev] [-C CONFIG_FILE]
+                 -O PARENT_OUTPUT_FOLDER [-M MEMORY_LIMIT]
+                 [-P NUMBER_OF_CORES] [--pipeline-name PIPELINE_NAME]
+                 -S SAMPLE_NAME -I INPUT_FILES [INPUT_FILES ...]
+                 [-I2 [INPUT_FILES2 ...]] -G GENOME_ASSEMBLY
+                 [-Q SINGLE_OR_PAIRED]
+                 [--pipestat-namespace PIPESTAT_NAMESPACE]
+                 [--pipestat-record-id PIPESTAT_RECORD_ID]
+                 [--pipestat-schema PIPESTAT_SCHEMA]
+                 [--pipestat-results-file PIPESTAT_RESULTS_FILE]
+                 [--pipestat-config PIPESTAT_CONFIG]
+                 [--pipestat-validate-results {true,false}]
+                 [--pipestat-additional-properties {true,false}]
                  [--protocol {PRO,pro,PRO-SEQ,PRO-seq,proseq,PROSEQ,GRO,gro,groseq,GROSEQ,GRO-SEQ,GRO-seq}]
                  [--adapter-tool {cutadapt,fastp}]
                  [--dedup-tool {seqkit,fqdedup}]
@@ -19,16 +25,17 @@ usage: peppro.py [-h] [-R] [-N] [-D] [-F] [-T] [--silent] [--verbosity V]
                  [--anno-name ANNO_NAME] [--exon-name EXON_NAME]
                  [--intron-name INTRON_NAME] [--search-file SEARCH_FILE]
                  [--coverage] [--keep] [--keep-mito] [--noFIFO]
-                 [--no-complexity] [--prioritize] [-V]
+                 [--no-complexity] [--no-bw] [--prioritize] [-V]
 
 PEPPRO version 0.12.0
 
 options:
   -h, --help            show this help message and exit
-  -R, --recover         Overwrite locks to recover from previous failed run
-  -N, --new-start       Overwrite all results to start a fresh run
+  -R, --resume          Continue a previous run: reuse finished results and
+                        clear old locks
+  --force               Start over and overwrite existing results
   -D, --dirty           Don't auto-delete intermediate files
-  -F, --force-follow    Always run 'follow' commands
+  --always-follow       Always run 'follow' commands
   -T, --testmode        Only print commands, don't run
   --silent              Silence logging. Overrides verbosity.
   --verbosity V         Set logging level (1-5 or logging module level name)
@@ -48,6 +55,27 @@ options:
                         Secondary input files, such as read2
   -Q, --single-or-paired SINGLE_OR_PAIRED
                         Single- or paired-end sequencing protocol
+  --pipestat-namespace PIPESTAT_NAMESPACE
+                        Namespace to report into. This will be the DB table
+                        name if using DB as the object back-end
+  --pipestat-record-id PIPESTAT_RECORD_ID
+                        Record identifier to report for
+  --pipestat-schema PIPESTAT_SCHEMA
+                        Path to the output schema that formalizes the results
+                        structure
+  --pipestat-results-file PIPESTAT_RESULTS_FILE
+                        YAML file to report into, if file is used as the
+                        object back-end
+  --pipestat-config PIPESTAT_CONFIG
+                        Path to the configuration file
+  --pipestat-validate-results {true,false}
+                        Whether to validate results against the pipestat
+                        output schema. Omit to auto-detect based on schema
+                        presence.
+  --pipestat-additional-properties {true,false}
+                        Whether to allow results not defined in the pipestat
+                        output schema. Omit to use the schema's own
+                        additionalProperties setting.
   --protocol {PRO,pro,PRO-SEQ,PRO-seq,proseq,PROSEQ,GRO,gro,groseq,GROSEQ,GRO-SEQ,GRO-seq}
                         Run on sequencing type.
   --adapter-tool {cutadapt,fastp}
@@ -99,6 +127,8 @@ options:
   --keep-mito           Keep mitochondrial aligning reads.
   --noFIFO              Do NOT use named pipes during prealignments.
   --no-complexity       Disable library complexity calculation (faster).
+  --no-bw               Skip bigWig signal track generation (faster, for
+                        testing).
   --prioritize          Plot cFRiF/FRiF using mutually exclusive priority
                         ranked features based on the order of feature
                         appearance in the feature annotation asset.
