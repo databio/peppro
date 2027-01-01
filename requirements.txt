@@ -1,6 +1,5 @@
 # Requires Python >=3.11,<3.14 (looper 2.x incompatible with Python 3.14+)
 # WARNING: pypiper's PyPI package is "piper" (NOT "pypiper", which is unrelated)
-setuptools>=68.0,<81 # provides pkg_resources; no longer bundled with Python 3.12+
 cutadapt>=2.9
 divvy>=0.6.0
 eido>=0.2.0
@@ -11,7 +10,7 @@ pararead>=0.7.0
 peppy>=0.40.0
 pipestat>=0.13.1
 piper>=0.16.0
-refgenconf>=0.12.0
+refgenconf>=0.13.0 # first version that does not need setuptools' pkg_resources
 refgenie>=0.12.1
 ubiquerg>=0.9.1
 yacman>=1.0.0
