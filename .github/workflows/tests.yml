@@ -19,7 +19,7 @@ jobs:
   # --------------------------------------------------------------------------
   unit-tests:
     name: Unit tests (Python ${{ matrix.python-version }})
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04  # newest image with Python 3.9
     strategy:
       fail-fast: false
       matrix:
